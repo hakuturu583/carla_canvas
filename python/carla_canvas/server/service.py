@@ -98,6 +98,15 @@ class RendererService(pb_grpc.RendererServicer):
 
     @_rpc
     def LoadWorld(self, request):
+        if self.world_loaded and (self.scene.map_name, self.scene.episode_id) == \
+                (request.map_name, request.episode_id):
+            # The episode loaded already: another client of the same CARLA
+            # server (several programs can render through one service), or
+            # a client recovering its state. Its sensors and actors are
+            # kept, and the client spawns and sends its own again.
+            log.info("world %s (episode %d) is loaded already", request.map_name,
+                     request.episode_id)
+            return pb.LoadWorldResponse()
         sent = json_format.MessageToDict(request.renderer_config) \
             if request.HasField("renderer_config") else {}
         # The service's own configuration, with what the client's file says on top
