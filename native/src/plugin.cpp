@@ -34,6 +34,7 @@ extern char **environ;
 #include <mutex>
 #include <optional>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -46,6 +47,13 @@ namespace {
 constexpr uint32_t kProtocolVersion = 2;
 
 thread_local std::string tl_error;
+
+// A failed renderer call, with its gRPC status code.
+struct RpcError : std::runtime_error {
+  RpcError(const std::string &message, grpc::StatusCode code)
+      : std::runtime_error(message), code(code) {}
+  grpc::StatusCode code;
+};
 
 void log(const std::string &message) {
   std::fprintf(stderr, "[carla_canvas] %s\n", message.c_str());
@@ -394,9 +402,10 @@ class Plugin {
       active_call_ = nullptr;
     }
     if (!status.ok()) {
-      throw std::runtime_error(std::string("renderer ") + what + " at " + config_.endpoint +
-                               " failed: " + status.error_message() + " (gRPC code " +
-                               std::to_string(static_cast<int>(status.error_code())) + ")");
+      throw RpcError(std::string("renderer ") + what + " at " + config_.endpoint +
+                         " failed: " + status.error_message() + " (gRPC code " +
+                         std::to_string(static_cast<int>(status.error_code())) + ")",
+                     status.error_code());
     }
   }
 
@@ -500,7 +509,23 @@ class Plugin {
 
   // --- Rendering ------------------------------------------------------------------
 
+  // Renders a snapshot. A renderer that lost this client's state (restarted:
+  // no world; or another client loaded another episode: no sensor) fails the
+  // frame, and the next one loads the world again, spawns the sensors and
+  // sends the actors anew, as after a new episode.
   void render(tsc_world_t *world, const tsc_world_snapshot_t *snapshot) {
+    try {
+      render_frame(world, snapshot);
+    } catch (const RpcError &e) {
+      if (e.code == grpc::StatusCode::FAILED_PRECONDITION ||
+          e.code == grpc::StatusCode::NOT_FOUND) {
+        episode_.reset();
+      }
+      throw;
+    }
+  }
+
+  void render_frame(tsc_world_t *world, const tsc_world_snapshot_t *snapshot) {
     tsc_timestamp_t ts{};
     api_.check(api_.tsc_world_snapshot_get_timestamp(snapshot, &ts), "WorldSnapshot.timestamp");
     uint64_t snapshot_id = 0;

@@ -61,7 +61,14 @@ sensor:
   `startup_timeout`. `LoadWorld` sends the map name and the configuration's
   `renderer` section and the map's OpenDRIVE (with its geo-reference, for
   geo-referenced assets) once per episode; a new episode (`load_world`) re-sends
-  everything.
+  everything. The service loads an episode once: a `LoadWorld` of the episode
+  it has loaded keeps its scene and sensors, so programs on one CARLA server
+  (a scenario runner and a HILS bridge) can share a service, each spawning its
+  own sensors (the first program's `renderer` section is the one used).
+* A renderer that lost a program's state -- restarted (`Render` fails with
+  `FAILED_PRECONDITION`) or loaded another episode for another program
+  (`NOT_FOUND`) -- fails that frame; the plugin then loads the world, spawns
+  its sensors and sends the actors again with the next frame.
 * `enable_for_ros()` / `disable_for_ros()` / `is_enabled_for_ros()` go to the
   plugin and the renderer (`EnableForRos`), not to the server.
 

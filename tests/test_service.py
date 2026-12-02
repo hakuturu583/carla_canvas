@@ -97,6 +97,28 @@ def test_render_measurements(make_server):
     assert 20 not in service.scene.actors
 
 
+def test_a_second_client_of_the_episode_keeps_the_firsts_sensors(make_server):
+    # Two programs on one CARLA server rendering through one service (a
+    # scenario runner and a HILS bridge): the second's LoadWorld of the same
+    # episode must not drop the first's sensors, nor load the world again.
+    renderer = _Counting()
+    stub, service = make_server(renderer)
+    stub.LoadWorld(pb.LoadWorldRequest(map_name="Carla/Maps/X", episode_id=1))
+    world = renderer.world
+    stub.SpawnSensor(pb.SpawnSensorRequest(sensor=actor(
+        CAMERA, "sensor.camera.rgb", image_size_x=4, image_size_y=2, fov=90)))
+    stub.LoadWorld(pb.LoadWorldRequest(map_name="Carla/Maps/X", episode_id=1))
+    assert renderer.world is world and CAMERA in service.sensors
+    r = stub.Render(snapshot_request(1, {CAMERA: Transform()}, sensors=[(CAMERA, True)]))
+    assert len(r.measurements) == 1
+    # A new episode starts over.
+    stub.LoadWorld(pb.LoadWorldRequest(map_name="Carla/Maps/X", episode_id=2))
+    assert renderer.world is not world and service.sensors == {}
+    with pytest.raises(grpc.RpcError) as e:
+        stub.Render(snapshot_request(2, {CAMERA: Transform()}, sensors=[(CAMERA, True)]))
+    assert e.value.code() == grpc.StatusCode.NOT_FOUND
+
+
 class _Counting(Renderer):
     name = "counting"
     camera_outputs = frozenset({"rgb", "depth"})
