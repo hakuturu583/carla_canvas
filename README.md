@@ -40,7 +40,7 @@ CARLA_CANVAS_CONFIG=examples/splatsim.yaml typesafe-codon run examples/camera_li
  typesafe_carla program (Codon / Python)            unchanged
    │ listen / tick / enable_for_ros
    ▼
- libtypesafe_carla_ffi ── sensor source (C ABI 5.3) ──▶ libcarla_canvas_plugin.so
+ libtypesafe_carla_ffi ── sensor source (C ABI 5.3+) ─▶ libcarla_canvas_plugin.so
    │ unclaimed sensors, everything else                  │ claimed sensors: snapshot,
    ▼                                                     │ sensor attributes, actors
  CARLA server (LibCarla RPC + streams)                   ▼ gRPC (proto/carla_canvas/v1)

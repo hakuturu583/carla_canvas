@@ -21,7 +21,7 @@ CARLA API through typesafe_carla, stays as it is. Three constraints shape it:
 
 | component | where | role |
 |---|---|---|
-| sensor source C ABI | typesafe_carla (ABI 5.3) | lets a plugin take over sensors' streams and ROS calls; builds LibCarla `Image` / `LidarMeasurement` objects from bytes |
+| sensor source C ABI | typesafe_carla (ABI 5.3; 5.4 in typesafe-carla 0.9.0) | lets a plugin take over sensors' streams and ROS calls; builds LibCarla `Image` / `LidarMeasurement` objects from bytes |
 | client plugin | `native/src/plugin.cpp` → `libcarla_canvas_plugin.so` | reads the configuration, claims sensors, collects the world state, calls the renderer, queues measurements |
 | protocol | `proto/carla_canvas/v1/renderer.proto` | CARLA-shaped messages and the `Renderer` service (protocol version 2: `LoadWorld` carries the map's OpenDRIVE) |
 | renderer service | `carla_canvas.server` | the protocol over a `Renderer`: scene, sensor models, encodings, LiDAR, ROS |

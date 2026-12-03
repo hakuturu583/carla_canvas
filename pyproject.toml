@@ -29,7 +29,7 @@ classifiers = [
 [project.optional-dependencies]
 # The client side: typesafe_carla programs with the sensor plugin (built when
 # gRPC C++ and yaml-cpp are installed; see README). Needs the sensor source C ABI
-# 5.3, the release after typesafe-carla 0.8.1.
+# 5.3, the release after typesafe-carla 0.8.1; tested with 0.9.0 (ABI 5.4).
 client = ["typesafe-carla>0.8.1"]
 # ROS 2 output without a ROS installation: DDS with ROS 2's wire types.
 ros = ["cyclonedds>=0.10"]
