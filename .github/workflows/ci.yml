@@ -5,7 +5,7 @@ on:
   pull_request:
 
 env:
-  # typesafe_carla with the sensor source C ABI (5.3); mock backend: no CARLA server.
+  # typesafe_carla with the sensor source C ABI (5.3+, main is 5.4); mock backend: no CARLA server.
   TYPESAFE_CARLA_REPO: hakuturu583/typesafe_carla
   TYPESAFE_CARLA_REF: main
 

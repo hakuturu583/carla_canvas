@@ -18,11 +18,12 @@ include(FetchContent)
 set(CARLA_CANVAS_GRPC_TAG "v1.84.0" CACHE STRING "gRPC release built by CARLA_CANVAS_FETCH_DEPS")
 set(CARLA_CANVAS_YAML_CPP_TAG "yaml-cpp-0.9.0" CACHE STRING
     "yaml-cpp release built by CARLA_CANVAS_FETCH_DEPS")
-# typesafe_carla's ffi.h with the sensor source C ABI 5.3 (hakuturu583/typesafe_carla#119).
-# The plugin resolves the functions at load time (get_proc) and checks the ABI,
-# so it works with any later 5.x library.
-set(_tsc_header_commit "e978acdc099519e56e0d01d49da3097564d58476")
-set(_tsc_header_sha256 "882b172c9481428d045a207ee5658cdcc2504714b096df24719f818c81c15ca7")
+# typesafe_carla's ffi.h of typesafe-carla 0.9.0 (tag 0.9.0-20261202, C ABI 5.4).
+# The plugin uses only the sensor source C ABI 5.3 (hakuturu583/typesafe_carla#119):
+# it resolves the functions at load time (get_proc) and checks the ABI, so it
+# works with any 5.x library from 5.3 on.
+set(_tsc_header_commit "b4daa3fa0d10b046e2899888d851a688b79be954")
+set(_tsc_header_sha256 "4a25ebbeb8225c9e7bacd6d8908eb0069ccc2a82d63f0f3ff957c6f1175ec562")
 
 macro(_carla_canvas_require_cmake_328)
   if(CMAKE_VERSION VERSION_LESS 3.28)
